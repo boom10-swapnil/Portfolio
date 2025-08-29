@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Full-Stack — My Mini Site</title>
+
+  <!-- I like Poppins for headings and Inter for body -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Poppins:wght@700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{--bg:#f6f8fb;--card:#fff;--muted:#556073;--accent:#0b7285;--shadow:0 12px 36px rgba(14,30,37,0.06)}
+    :root[data-theme='dark']{--bg:#071025;--card:#071428;--muted:#9aa3b2;--accent:#7c3aed;--shadow:0 22px 60px rgba(0,0,0,0.6)}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,Segoe UI,Arial;background:var(--bg);color:var(--muted)}
+    .wrap{max-width:1000px;margin:28px auto;padding:18px}
+    header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+    h1{font-family:Poppins;margin:0;color:var(--accent)}
+    .panel{background:var(--card);padding:16px;border-radius:12px;box-shadow:var(--shadow);margin-top:14px}
+    pre.code{background:#0b1220;color:#e6eef6;padding:12px;border-radius:8px;overflow:auto}
+    form{display:grid;gap:8px;max-width:640px}
+    input,textarea,button{padding:10px;border-radius:8px;border:1px solid rgba(0,0,0,0.06);background:transparent}
+    button{cursor:pointer;background:linear-gradient(90deg,var(--accent),#ff7ab6);color:white;border:0;font-weight:700}
+    footer{margin-top:18px;color:var(--muted);text-align:center}
+    .theme-btn{padding:.4rem .6rem;border-radius:8px;border:1px solid rgba(0,0,0,0.06);background:transparent;cursor:pointer}
+    @media(max-width:640px){.wrap{padding:10px}}
+
+    /* Navigation styling */
+    .site-nav{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:1rem}
+    .site-nav a{text-decoration:none;color:var(--accent);font-weight:600;}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Navigation bar linking all pages for cohesion -->
+    <nav class="site-nav" style="margin-bottom:1rem;">
+      <a href="index.html">Home</a>
+      <a href="What%20is%20Full%20Stack%20Development.html">Full Stack</a>
+      <a href="HTML.html">HTML</a>
+      <a href="CSS.html">CSS</a>
+      <a href="Bootstrap.html">Bootstrap</a>
+      <a href="Javascript.html">JavaScript</a>
+    </nav>
+    <header>
+      <div>
+        <h1>Full-Stack Development</h1>
+        <div style="color:var(--muted)">Here I explain both frontend and backend and show a small local demo.</div>
+      </div>
+      <div>
+        <button id="theme" class="theme-btn" aria-pressed="false">Toggle theme</button>
+      </div>
+    </header>
+
+    <section class="panel" aria-labelledby="def">
+      <h2 id="def">What is Full-Stack Development?</h2>
+      <p style="color:var(--muted)">
+        Full stack is a term commonly used in the software development industry to designate the creation of both the client side and the server side of an application, in other words, both the user interface and the back end of an application. A full-stack developer also knows how it works all the way up and down between the browser and the server and into storage, and back up to the browser. In practice it involves designing user interfaces with HTML/CSS/JavaScript, writing server code (e.g. Node.js, Python, or Ruby), modeling and querying databases (e.g. Postgres, MongoDB), and managing deployment, security, and performance considerations so that features perform as required in production.
+      </p>
+
+      <h3>My common stack</h3>
+      <ul style="color:var(--muted)">
+        <li>Frontend: HTML, CSS, JavaScript (I can use React)</li>
+        <li>Backend: Node.js with Express</li>
+        <li>Database: PostgreSQL or MongoDB</li>
+        <li>Deployment: Docker, Vercel, Heroku</li>
+      </ul>
+    </section>
+
+    <section class="panel" aria-labelledby="demo">
+      <h2 id="demo">My local demo (simulate saving)</h2>
+      <p style="color:var(--muted)">I save data into localStorage so you can test without a server.</p>
+
+      <form id="demo-form" onsubmit="return false;">
+        <input id="name" placeholder="Your name" required />
+        <input id="email" type="email" placeholder="you@example.com" required />
+        <textarea id="message" placeholder="Short message (optional)" rows="3"></textarea>
+        <div style="display:flex;gap:8px">
+          <button id="save">Save (simulate)</button>
+          <button id="view" type="button">View saved</button>
+        </div>
+      </form>
+
+      <div id="output" style="margin-top:10px;color:var(--muted)"></div>
+      <pre id="saved" class="code" style="display:none;margin-top:12px"></pre>
+    </section>
+
+    <section class="panel" aria-labelledby="node">
+      <h2 id="node">If I need a real backend</h2>
+      <p style="color:var(--muted)">I would create a simple Express endpoint like this (save as <code>server.js</code>):</p>
+      <pre class="code">// server.js
+const express = require('express');
+const cors = require('cors');
+const app = express();
+app.use(cors());
+app.use(express.json());
+app.post('/api/submit', (req, res) => {
+  const { name, email, message } = req.body || {};
+  if (!name || !email) return res.status(400).json({ ok:false, error:'name & email required' });
+  // store to DB in real app
+  return res.json({ ok:true, saved:{ name, email, message } });
+});
+app.listen(3000, () => console.log('Server running on http://localhost:3000'));</pre>
+    </section>
+
+    <footer>
+      <small style="color:var(--muted)">This is my demo page — save as <code>fullstack.html</code> and open it.</small>
+    </footer>
+  </div>
+
+  <script>
+       (function(){
+      const root = document.documentElement;
+      const btn = document.getElementById('theme');
+      const stored = localStorage.getItem('theme_pref');
+      if (stored) root.setAttribute('data-theme', stored);
+      function updateBtn(){ btn.textContent = root.getAttribute('data-theme') === 'dark' ? 'Light' : 'Dark'; btn.setAttribute('aria-pressed', root.getAttribute('data-theme') === 'dark'); }
+      updateBtn();
+      btn.addEventListener('click', ()=> {
+        const cur = root.getAttribute('data-theme');
+        const next = cur === 'dark' ? '' : 'dark';
+        if (next) root.setAttribute('data-theme', next); else root.removeAttribute('data-theme');
+        localStorage.setItem('theme_pref', next || 'light'); updateBtn();
+      });
+
+      const saveBtn = document.getElementById('save');
+      const viewBtn = document.getElementById('view');
+      const out = document.getElementById('output');
+      const savedPre = document.getElementById('saved');
+
+      saveBtn.addEventListener('click', ()=> {
+        const name = document.getElementById('name').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const msg = document.getElementById('message').value.trim();
+        if(!name || !email){ out.textContent = 'Name and email required.'; return; }
+        const arr = JSON.parse(localStorage.getItem('fs_submissions') || '[]');
+        arr.push({ name, email, msg, at: new Date().toISOString() });
+        localStorage.setItem('fs_submissions', JSON.stringify(arr));
+        out.textContent = 'Saved locally (demo).';
+        document.getElementById('name').value=''; document.getElementById('email').value=''; document.getElementById('message').value='';
+      });
+
+      viewBtn.addEventListener('click', ()=>{
+        const arr = JSON.parse(localStorage.getItem('fs_submissions') || '[]');
+        savedPre.style.display = 'block';
+        savedPre.textContent = JSON.stringify(arr, null, 2) || 'No saved submissions';
+      });
+    })();
+  </script>
+</body>
+</html>

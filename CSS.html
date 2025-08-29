@@ -1,0 +1,74 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>CSS — My Notes</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Montserrat:wght@700&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#fbfbfc;--card:#fff;--muted:#475569;--accent:#0ea5a3;--shadow:0 12px 30px rgba(10,10,10,0.04)}
+    :root[data-theme='dark']{--bg:#071025;--card:#061122;--muted:#9aa3b2;--accent:#7c3aed}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui;background:var(--bg);color:var(--muted)}
+    .wrap{max-width:1100px;margin:28px auto;padding:18px}
+    h1{font-family:Montserrat;color:var(--accent);margin:0}
+    .panel{background:var(--card);padding:14px;border-radius:12px;box-shadow:var(--shadow);margin-top:14px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
+    .card{padding:12px;border-radius:10px;background:linear-gradient(180deg,#fff,#fbfbff);border:1px solid rgba(0,0,0,0.04)}
+    pre.code{background:#0b1220;color:#dff6ff;padding:12px;border-radius:8px;overflow:auto}
+
+    /* Navigation bar styling */
+    .site-nav{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:1rem}
+    .site-nav a{text-decoration:none;color:var(--accent);font-weight:600;}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Navigation bar linking all pages for cohesion -->
+    <nav class="site-nav">
+      <a href="index.html">Home</a>
+      <a href="What%20is%20Full%20Stack%20Development.html">Full Stack</a>
+      <a href="HTML.html">HTML</a>
+      <a href="CSS.html">CSS</a>
+      <a href="Bootstrap.html">Bootstrap</a>
+      <a href="Javascript.html">JavaScript</a>
+    </nav>
+    <header style="display:flex;justify-content:space-between;align-items:center">
+      <h1>CSS — Layout & Responsiveness</h1>
+      <button id="theme" style="padding:.4rem .6rem;border-radius:8px;border:1px solid rgba(0,0,0,0.06);background:transparent">Toggle</button>
+    </header>
+
+    <section class="panel">
+      <h2>What CSS does.</h2>
+      <p style="color:var(--muted)">CSS the language to describe how the HTML content ought to be displayed and to respond to the various devices in terms of colours, fonts, spacing, sizing, location, and responsiveness. Its cascading nature makes it possible to define a series of rules which are to apply to a given element when multiple selectors each target the same element, and the specificity condition determines which style prevails when multiple selectors specify different styles; features of CSS created in recent years include variables (custom properties), flexbox, grid, and modern layout techniques. CSS also allows designers and developers to structure consistent visual systems, produce responsive breakpoints on different screen sizes, and optimise UX with transitions, animations, and accessibility-aware styling.</p>
+
+      <h3>Responsive example</h3>
+      <div class="grid">
+        <div class="card"><img src="https://web.dev/static/css/image/hero-css.png" alt="" style="width:100%;height:120px;object-fit:cover;border-radius:8px"><h4>Card A</h4><p style="color:var(--muted)">Grid auto-fits columns.</p></div>
+        <div class="card"><img src="https://web.dev/static/css/image/hero-css.png" alt="" style="width:100%;height:120px;object-fit:cover;border-radius:8px"><h4>Card B</h4><p style="color:var(--muted)">Spacing & alignment.</p></div>
+        <div class="card"><img src="https://web.dev/static/css/image/hero-css.png" alt="" style="width:100%;height:120px;object-fit:cover;border-radius:8px"><h4>Card C</h4><p style="color:var(--muted)">minmax() for flexibility.</p></div>
+      </div>
+
+      <h3>Code I use</h3>
+      <pre class="code">.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+@media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }</pre>
+    </section>
+
+    <footer style="margin-top:18px;color:var(--muted)"><small>Save as <code>css.html</code></small></footer>
+  </div>
+
+  <script>
+     (function(){
+      const root = document.documentElement;
+      const t = document.getElementById('theme');
+      const stored = localStorage.getItem('theme_pref');
+      if (stored) root.setAttribute('data-theme', stored);
+      function upd(){ t.textContent = root.getAttribute('data-theme') === 'dark' ? 'Light' : 'Dark'; }
+      upd();
+      t.addEventListener('click', ()=>{ const cur = root.getAttribute('data-theme'); const next = cur === 'dark' ? '' : 'dark'; if (next) root.setAttribute('data-theme', next); else root.removeAttribute('data-theme'); localStorage.setItem('theme_pref', next || 'light'); upd(); });
+    })();
+  </script>
+</body>
+</html>

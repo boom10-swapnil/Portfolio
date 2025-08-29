@@ -1,0 +1,1201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Swapnil — Full-Stack ePortfolio</title>
+
+  <!-- Font Awesome for small icons used in forms (optional) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    :root{
+      --bg:#f5efe6; --card:#fffaf8; --soft-pink:#ffd6de; --rose:#ff9fb1;
+      --warm:#c07b6b; --sage:#89b59b; --ink:#2c2a28; --muted:#6b6a66;
+      --mono-bg:#1e1e1e; --nav-bg:rgba(255,255,255,0.98); --focus:rgba(192,123,107,0.22);
+      --shadow:0 12px 28px rgba(46,45,44,0.06); --transition:200ms cubic-bezier(.2,.9,.2,1);
+    }
+    :root[data-theme="dark"]{
+      --bg:#121217; --card:#16161a; --soft-pink:linear-gradient(180deg,#2a1b22,#3a1f28);
+      --rose:#3a1f28; --warm:#ff8b94; --sage:#6fb48a; --ink:#efefef; --muted:#bdb9b9;
+      --mono-bg:#0f1112; --nav-bg:rgba(18,18,18,0.92); --focus:rgba(255,139,148,0.12);
+      --shadow:0 12px 28px rgba(0,0,0,0.6);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:Inter, "Metropolis", Roboto, Arial, sans-serif;
+      -webkit-font-smoothing:antialiased;
+      background:var(--bg);
+      color:var(--ink);
+      line-height:1.5;
+      transition:background .25s var(--transition), color .25s var(--transition);
+    }
+    a{color:inherit;text-decoration:none}
+    button{font-family:inherit}
+    .sr-only{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
+
+    /* Here I am putting the Header */
+    header.site-header{ padding:.75rem 1rem; background:linear-gradient(180deg,var(--soft-pink),var(--rose)); box-shadow:var(--shadow); position:sticky; top:0; z-index:200; }
+    .header-grid{ display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:.5rem; max-width:1200px; margin:0 auto; }
+    .brand{ justify-self:center; background:var(--nav-bg); padding:.4rem .65rem; border-radius:12px; font-weight:800; font-size:1.08rem; box-shadow:0 8px 18px rgba(0,0,0,0.04); color:var(--ink); }
+    .top-nav{ display:flex; gap:.45rem; align-items:center; flex-wrap:wrap; justify-self:end; }
+
+    .top-nav a, .top-nav button{ background:var(--nav-bg); padding:.34rem .6rem; border-radius:10px; font-weight:700; font-size:.9rem; border:none; cursor:pointer; box-shadow:0 6px 14px rgba(46,45,44,0.05); transition:transform .18s var(--transition), box-shadow .18s var(--transition); color:var(--ink) }
+    .top-nav a:hover, .top-nav button:hover{ transform:translateY(-4px) }
+
+    /* This part is the Search box portion of the code*/
+    .animated-search{ position:relative; display:inline-block; }
+    .search-container{ display:flex; align-items:center; gap:.5rem; background:var(--nav-bg); padding:.28rem .5rem; border-radius:10px; box-shadow:0 6px 12px rgba(0,0,0,0.04); }
+    .search-input{ border:0; background:transparent; outline:none; width:160px; padding:.25rem .2rem; font-size:.92rem; color:var(--ink) }
+    .search-suggestions{ position:absolute; left:0; right:0; top:calc(100% + .4rem); background:var(--card); box-shadow:var(--shadow); border-radius:8px; overflow:hidden; display:none; z-index:220; max-height:240px; overflow:auto; }
+    .suggestion-item{ padding:.6rem .7rem; cursor:pointer; color:var(--muted); font-size:.92rem }
+    .suggestion-item:hover{ background:rgba(0,0,0,0.02); color:var(--ink) }
+    .search-suggestions.show{ display:block }
+
+    .hero-area{ max-width:1100px; margin:.85rem auto 0; padding:0 1rem; text-align:center }
+    /* Removed the old typing effect in favor of a clear call to action */
+    /* The typing effect keyframes remain defined below for potential reuse */
+    @keyframes typing{ 0%{width:0}50%{width:100%}100%{width:0} } @keyframes blink{50%{border-color:transparent}}
+
+    /* Main / cards / panels */
+    main.container{ max-width:1000px; margin:1.6rem auto; padding:0 1rem 3rem }
+    .intro{ background:var(--card); padding:1rem; border-radius:12px; box-shadow:var(--shadow); margin-bottom:1rem }
+    .grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:1rem; margin-top:1rem }
+
+    /* The Card now includes a thumbnail image; clicking anywhere on the card opens the topic page */
+    .topic-card{ position:relative; overflow:hidden; background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(255,250,248,0.98)); padding:0; border-radius:10px; transition: transform .28s var(--transition), box-shadow .28s var(--transition), opacity .45s; border-left:6px solid var(--warm); min-height:160px; display:flex; flex-direction:column; justify-content:flex-end; cursor:pointer; outline:none; will-change:transform,box-shadow; }
+    .topic-card-inner{ padding:1rem; background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,250,248,0.98)); border-radius:0 0 10px 10px; }
+    .topic-card.revealed{ opacity:1; transform:none }
+    .topic-image-thumb{ width:100%; height:140px; object-fit:cover; display:block }
+    .topic-title{ font-size:1.05rem; margin:0 0 .45rem; color:var(--warm); font-weight:700 }
+    .topic-desc{ margin:0; color:var(--muted); font-size:.95rem }
+
+    /* Here I am making the topics "float" on hover (stronger floating) */
+    .topic-card:hover,
+    .topic-card:focus {
+      transform: translateY(-12px) scale(1.02);
+      box-shadow: 0 36px 80px rgba(46,45,44,0.14);
+      z-index: 10;
+    }
+
+    /* Profile card styles */
+    .profile-wrapper{ display:flex; align-items:center; gap:1rem; flex-wrap:wrap; margin-bottom:1rem; }
+    .profile-photo{ width:80px; height:80px; border-radius:50%; object-fit:cover; }
+    .profile-text h2{ margin:0; font-size:1.6rem; color:var(--warm); }
+    .profile-text .role{ margin:0; font-size:.9rem; color:var(--muted); }
+    .profile-text p{ margin:.4rem 0 0; font-size:.9rem; color:var(--ink); }
+
+    /* Now I am managing the page view (topic pages) */
+    .page{ display:none; margin-top:1rem }
+    .page.active{ display:block }
+    .panel{ background:var(--card); padding:1.1rem; border-radius:10px; box-shadow:var(--shadow) }
+    .topic-heading{ color:var(--warm); margin-top:0 }
+    pre.code{ background:var(--mono-bg); color:#e6e6e6; padding:.9rem; border-radius:8px; overflow:auto; font-family:ui-monospace,Menlo,Monaco,Consolas,monospace; font-size:.95rem; margin:.6rem 0 }
+    .topic-image{ display:block; margin:1rem auto; max-width:800px; width:100%; height:auto; border-radius:8px; box-shadow:0 12px 36px rgba(0,0,0,0.06) }
+
+    /* Here I now am adding a ripple effect */
+    .ripple{ position:absolute; border-radius:50%; background:rgba(255,255,255,0.45); transform:scale(0); pointer-events:none; animation:ripple-pop 600ms cubic-bezier(.2,.9,.2,1); mix-blend-mode:overlay }
+    :root[data-theme="dark"] .ripple{ background:rgba(255,255,255,0.06); mix-blend-mode:normal }
+    @keyframes ripple-pop{ to{ transform:scale(1); opacity:0 } }
+
+    /* This is the footer part: with icons and logos of different social media sites */
+    footer.site-footer{ margin-top:2rem; padding:1rem 0; color:var(--muted); display:flex; gap:.6rem; justify-content:center; align-items:center; flex-wrap:wrap }
+    .social {
+      display:flex;
+      gap:.6rem;
+      align-items:center;
+    }
+    .social a{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      width:44px;
+      height:44px;
+      border-radius:8px;
+      background:var(--nav-bg);
+      box-shadow:0 6px 14px rgba(46,45,44,0.05);
+      color:var(--ink);
+      text-decoration:none;
+    }
+
+    /* Modals / password UI */
+    .modal-backdrop{ position:fixed; inset:0; background:rgba(0,0,0,0.5); display:none; align-items:center; justify-content:center; z-index:300; padding:1rem }
+    .modal{ width:100%; max-width:520px; background:var(--card); border-radius:12px; padding:1rem 1.15rem; box-shadow:0 20px 48px rgba(0,0,0,0.4) }
+    .modal-close{ background:transparent; border:none; font-weight:700; cursor:pointer; color:var(--muted) }
+
+    .form-row{ margin:.6rem 0; display:flex; flex-direction:column; gap:.35rem }
+    .form-row input{ padding:.55rem .6rem; border-radius:8px; border:1px solid rgba(0,0,0,0.08); background:transparent; color:var(--ink) }
+
+    .password-input-group{ display:flex; gap:.5rem; align-items:center }
+    .password-input{ flex:1; padding:.55rem .6rem; border-radius:8px; border:1px solid rgba(0,0,0,0.08); background:transparent; color:var(--ink) }
+    .password-toggle{ background:var(--nav-bg); border:none; padding:.45rem .6rem; border-radius:8px; cursor:pointer }
+    .strength-meter{ height:8px; background:rgba(0,0,0,0.06); border-radius:6px; overflow:hidden; margin-top:.6rem }
+    .strength-meter-fill{ height:100%; width:0%; background:linear-gradient(90deg,#ff7b9a,#ffd36e); transition:width .2s ease }
+    .strength-text{ margin-top:.45rem; font-size:.92rem; color:var(--muted) }
+    .strength-requirements{ margin-top:.6rem; display:grid; gap:.35rem; color:var(--muted); font-size:.9rem }
+    .requirement i{ margin-right:.45rem } .requirement.satisfied i{ color:var(--sage) }
+
+    @media (max-width:760px){
+      .header-grid{ grid-template-columns:1fr; row-gap:.6rem }
+      .search-input{ width:110px }
+      .topic-image, .topic-image-thumb{ height:auto }
+      /* Shrink hero typography on small screens */
+      .hero-heading{ font-size:1.6rem; }
+      .hero-subheading{ font-size:.95rem; }
+    }
+
+    /* Additional interactive styles */
+    .interactive-example{ margin-top:1rem; padding:1rem; background:var(--card); border-radius:10px; box-shadow:var(--shadow); }
+    .toolbar{ display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; margin-bottom:.8rem; }
+    .toolbar label{ font-weight:600; margin-right:.25rem; }
+    .toolbar input[type="color"], .toolbar input[type="range"], .toolbar input[type="text"], .toolbar input[type="number"]{ padding:.3rem; border-radius:6px; border:1px solid rgba(0,0,0,0.15); background:var(--nav-bg); color:var(--ink); }
+    .toolbar button{ background:var(--warm); color:#fff; border:none; padding:.4rem .7rem; border-radius:6px; cursor:pointer; font-weight:600; display:inline-flex; align-items:center; gap:.3rem; transition:transform .15s var(--transition), box-shadow .15s var(--transition); }
+    .toolbar button:hover{ transform:translateY(-2px); }
+    .preview{ padding:.8rem; border-radius:6px; background:var(--nav-bg); color:var(--ink); min-height:60px; overflow-wrap:anywhere; white-space:pre-wrap; }
+    .editor{ width:100%; height:140px; border:1px solid rgba(0,0,0,0.15); border-radius:6px; padding:.5rem; font-family:ui-monospace,Menlo,Monaco,Consolas,monospace; font-size:.92rem; color:var(--ink); background:var(--nav-bg); margin-bottom:.5rem; }
+    .hidden{ display:none; }
+    .css-box{ padding:1.2rem; border:2px dashed var(--muted); text-align:center; margin-bottom:.5rem; }
+    .hero-heading{ font-size:2rem; font-weight:800; margin-bottom:.4rem; color:var(--warm); }
+    .hero-subheading{ font-size:1rem; color:var(--muted); margin-bottom:1rem; }
+    .cta-button{ display:inline-block; padding:.6rem 1.2rem; font-size:.95rem; border-radius:10px; background:var(--warm); color:#fff; border:none; cursor:pointer; font-weight:700; box-shadow:0 6px 14px rgba(46,45,44,0.1); transition:transform .2s var(--transition), box-shadow .2s var(--transition); }
+    .cta-button:hover{ transform:translateY(-3px); }
+
+    /* Skill bars styles */
+    .skills{ margin-top:1rem; }
+    .skill{ margin-bottom:.6rem; }
+    .skill-label{ font-weight:700; margin-bottom:.3rem; color:var(--ink); }
+    .skill-bar{ background:var(--focus); border-radius:8px; overflow:hidden; height:10px; }
+    .skill-level{ display:block; height:100%; background:var(--warm); width:0%; transition:width 1s ease; }
+
+    /* Audio box styles */
+    .audio-box{ margin-top:1rem; padding:1rem; background:var(--card); border-radius:10px; box-shadow:var(--shadow); display:flex; align-items:center; gap:.6rem; flex-wrap:wrap; }
+    .audio-box button{ background:var(--warm); color:#fff; border:none; padding:.45rem .8rem; border-radius:8px; cursor:pointer; font-weight:700; }
+    .audio-box span{ color:var(--muted); font-size:.9rem; }
+
+    /* Video container styles */
+    .video-container{ margin-top:1rem; }
+    .video-container video{ width:100%; max-width:100%; border-radius:10px; box-shadow:0 12px 28px rgba(0,0,0,0.1); }
+  </style>
+</head>
+<body>
+  <header class="site-header" role="banner">
+    <div class="header-grid">
+      <div></div>
+
+      <a class="brand" href="#home" data-target="home">Full Stack Development</a>
+
+      <div style="justify-self:end;display:flex;gap:.6rem;align-items:center">
+        <div class="animated-search">
+          <div class="search-container" role="search" aria-label="Site search">
+            <i class="fas fa-search" aria-hidden="true" style="color:var(--muted)"></i>
+            <input class="search-input" id="search-input" placeholder="Search topics..." aria-label="Search topics" />
+          </div>
+          <div class="search-suggestions" id="search-suggestions" role="listbox" aria-label="Search suggestions">
+            <div class="suggestion-item" data-target="javascript">JavaScript</div>
+            <div class="suggestion-item" data-target="css">CSS</div>
+            <div class="suggestion-item" data-target="html">HTML</div>
+            <div class="suggestion-item" data-target="fullstack">Full Stack</div>
+            <div class="suggestion-item" data-target="bootstrap">Bootstrap</div>
+          </div>
+        </div>
+
+        <nav class="top-nav" aria-label="Primary navigation">
+          <a href="#home" data-target="home">Home</a>
+          <a href="#fullstack" data-target="fullstack">Full Stack</a>
+          <a href="#html" data-target="html">HTML</a>
+          <a href="#css" data-target="css">CSS</a>
+          <a href="#bootstrap" data-target="bootstrap">Bootstrap</a>
+          <a href="#javascript" data-target="javascript">JavaScript</a>
+
+          <!-- Removed global login/register buttons; these controls will live in the HTML section only -->
+          <!-- Theme toggle: now unified across all pages, the button text will show the next theme ("Dark" when light, "Light" when dark) -->
+          <button id="theme-toggle" aria-pressed="false" title="Toggle theme"></button>
+        </nav>
+      </div>
+    </div>
+
+    <!-- Hero section: tagline and call-to-action encouraging users to explore the site -->
+    <div class="hero-area" aria-hidden="false">
+      <!-- Enhanced hero section with a call‑to‑action for a more engaging introduction -->
+      <h1 class="hero-heading">Learn by Doing</h1>
+      <p class="hero-subheading">Explore definitions, see examples, and run interactive demos.</p>
+      <button class="cta-button" id="start-explore" aria-label="Start exploring">Start&nbsp;Exploring</button>
+    </div>
+  </header>
+
+  <main class="container" role="main">
+    <!-- HOME -->
+    <section id="home" class="page active" aria-labelledby="home-heading">
+      <div class="intro panel" role="region" aria-label="Introduction">
+        <div class="profile-wrapper">
+          <!-- Profile photo generated via DiceBear for a friendly avatar -->
+          <img class="profile-photo" src="https://api.dicebear.com/5.x/bottts/svg?seed=Swapnil" alt="Swapnil avatar"/>
+          <div class="profile-text">
+            <h2 id="home-heading">Swapnil</h2>
+            <p class="role">Junior Full Stack Developer</p>
+            <p>Passionate about building dynamic web applications. Skilled in HTML, CSS, Bootstrap and JavaScript, with a strong focus on responsive design and user experience.</p>
+          </div>
+        </div>
+        <p>Please go through the cards to explore definitions, see examples and run interactive demos for each topic.</p>
+
+        <!-- Skill level bars showing my proficiency in each technology -->
+        <div class="skills" aria-label="Skill level bars">
+          <div class="skill">
+            <div class="skill-label">HTML</div>
+            <div class="skill-bar"><div class="skill-level" data-level="85"></div></div>
+          </div>
+          <div class="skill">
+            <div class="skill-label">CSS</div>
+            <div class="skill-bar"><div class="skill-level" data-level="80"></div></div>
+          </div>
+          <div class="skill">
+            <div class="skill-label">JavaScript</div>
+            <div class="skill-bar"><div class="skill-level" data-level="75"></div></div>
+          </div>
+          <div class="skill">
+            <div class="skill-label">Bootstrap</div>
+            <div class="skill-bar"><div class="skill-level" data-level="70"></div></div>
+          </div>
+          <div class="skill">
+            <div class="skill-label">Full Stack</div>
+            <div class="skill-bar"><div class="skill-level" data-level="65"></div></div>
+          </div>
+        </div>
+
+
+
+        <!-- Video removed as requested -->
+      </div>
+
+      <div class="grid" aria-hidden="false">
+        <!-- Full Stack -->
+        <article class="topic-card" data-target="fullstack" tabindex="0" role="button" aria-pressed="false" aria-labelledby="t1">
+          <img class="topic-image-thumb" src="https://res.cloudinary.com/dhgjhspsp/image/upload/v1747557411/fullstack_sioshn.png" alt="Full-stack thumbnail">
+          <div class="topic-card-inner">
+            <h3 id="t1" class="topic-title">What is Full Stack Development?</h3>
+            <p class="topic-desc">Build frontend & backend so features function end-to-end.</p>
+          </div>
+        </article>
+
+        <!-- HTML -->
+        <article class="topic-card" data-target="html" tabindex="0" role="button" aria-pressed="false" aria-labelledby="t2">
+          <img class="topic-image-thumb" src="https://www.oxfordwebstudio.com/user/pages/06.da-li-znate/sta-je-html/sta-je-html.jpg" alt="HTML thumbnail">
+          <div class="topic-card-inner">
+            <h3 id="t2" class="topic-title">HTML</h3>
+            <p class="topic-desc">Structure & semantics for web content.</p>
+          </div>
+        </article>
+
+        <!-- CSS -->
+        <article class="topic-card" data-target="css" tabindex="0" role="button" aria-pressed="false" aria-labelledby="t3">
+          <img class="topic-image-thumb" src="https://web.dev/static/css/image/hero-css.png" alt="CSS thumbnail">
+          <div class="topic-card-inner">
+            <h3 id="t3" class="topic-title">CSS</h3>
+            <p class="topic-desc">Styling, layout, responsiveness.</p>
+          </div>
+        </article>
+
+        <!-- Bootstrap -->
+        <article class="topic-card" data-target="bootstrap" tabindex="0" role="button" aria-pressed="false" aria-labelledby="t4">
+          <img class="topic-image-thumb" src="https://leeddev.io/wp-content/uploads/2024/09/Bootstrap-Key-Features.webp" alt="Bootstrap thumbnail">
+          <div class="topic-card-inner">
+            <h3 id="t4" class="topic-title">Bootstrap Framework</h3>
+            <p class="topic-desc">Grid & prebuilt UI components.</p>
+          </div>
+        </article>
+
+        <!-- JavaScript -->
+        <article class="topic-card" data-target="javascript" tabindex="0" role="button" aria-pressed="false" aria-labelledby="t5">
+          <img class="topic-image-thumb" src="https://api.frontendlead.com/wp-content/uploads/2024/04/1_LyZcwuLWv2FArOumCxobpA.png" alt="JavaScript thumbnail">
+          <div class="topic-card-inner">
+            <h3 id="t5" class="topic-title">JavaScript</h3>
+            <p class="topic-desc">Interactivity, events, API calls.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- TOPIC PAGES -->
+    <article id="fullstack" class="page" role="article" aria-labelledby="fullstack-title">
+      <div class="panel">
+        <h1 id="fullstack-title" class="topic-heading">What is Full Stack Development?</h1>
+        <p>Full‑stack development covers the entire spectrum of a web application, from crafting user interfaces with HTML, CSS and JavaScript to building the server‑side logic, APIs and databases. Full‑stack developers are comfortable working with front‑end frameworks (like React or Vue), back‑end technologies (such as Node.js, Python or PHP) and data stores (SQL or NoSQL). This holistic knowledge allows them to design, develop and deploy complete features, understand how data flows through a system, and collaborate effectively across the stack. They often collaborate with UX designers, test and deploy code using version control and CI/CD pipelines, and must consider security, performance and scalability at every layer.</p>
+
+        <img id="img-fullstack" class="topic-image" src="https://res.cloudinary.com/dhgjhspsp/image/upload/v1747557411/fullstack_sioshn.png" alt="Full Stack roadmap">
+
+        <h3>Example (concept)</h3>
+        <pre class="code">
+// Frontend (HTML form)
+&lt;form action="/submit" method="POST"&gt;
+  &lt;input name="name" placeholder="Your name"&gt;
+  &lt;button type="submit"&gt;Send&lt;/button&gt;
+&lt;/form&gt;
+
+// Backend (pseudocode)
+app.post('/submit', (req, res) =&gt; {
+  const name = req.body.name;
+  // validate & store
+  res.json({ ok: true });
+});
+        </pre>
+
+        <!-- Live Full Stack example: fetch data from an API -->
+        <div class="interactive-example" id="fullstack-example">
+          <div class="toolbar">
+            <label for="fs-user-id">User&nbsp;ID:</label>
+            <input type="number" id="fs-user-id" min="1" max="10" value="1">
+            <button id="fs-fetch">Fetch</button>
+            <button id="fs-reset">Reset</button>
+            <button id="fs-toggle-code">Toggle&nbsp;Code</button>
+            <button id="fs-copy-code">Copy&nbsp;Code</button>
+          </div>
+          <div id="fs-result" class="preview" aria-live="polite"></div>
+          <pre class="code hidden" id="fs-code-container"><code id="fs-code"></code></pre>
+        </div>
+
+        <a class="back-btn" href="#home" data-target="home">← Back</a>
+        <!-- Link to dedicated full-stack page -->
+        <a class="more-link" href="What%20is%20Full%20Stack%20Development.html" style="margin-left:.8rem;color:var(--warm);font-weight:600;text-decoration:underline;" target="_blank">Open dedicated page</a>
+      </div>
+    </article>
+
+    <article id="html" class="page" role="article" aria-labelledby="html-title">
+      <div class="panel">
+        <h1 id="html-title" class="topic-heading">HTML — Structure & Semantics</h1>
+        <p>HTML (HyperText Markup Language) provides the structural foundation of every web page. It uses tags to mark up content—for example, <code>&lt;header&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;main&gt;</code>, <code>&lt;section&gt;</code> and <code>&lt;footer&gt;</code>—which convey meaning to browsers and assistive technologies. HTML5 introduced new semantic elements such as <code>&lt;article&gt;</code>, <code>&lt;figure&gt;</code> and <code>&lt;video&gt;</code>, enabling richer and more accessible documents. Beyond layout, HTML defines forms, tables and media elements (like <code>&lt;audio&gt;</code> and <code>&lt;video&gt;</code>) and supports ARIA roles and attributes that improve accessibility for screen readers and other assistive technologies.</p>
+
+        <img id="img-html" class="topic-image" src="https://www.oxfordwebstudio.com/user/pages/06.da-li-znate/sta-je-html/sta-je-html.jpg" alt="HTML illustration">
+
+        <pre class="code">
+&lt;header&gt;
+  &lt;h1&gt;Project Title&lt;/h1&gt;
+  &lt;nav aria-label="Main navigation"&gt;...&lt;/nav&gt;
+&lt;/header&gt;
+        </pre>
+
+        <!-- Live HTML example: edit and preview your HTML -->
+        <div class="interactive-example" id="html-example">
+          <div class="toolbar">
+            <button id="html-run">Run</button>
+            <button id="html-reset">Reset</button>
+            <button id="html-toggle-code">Toggle&nbsp;Code</button>
+            <button id="html-copy">Copy&nbsp;Code</button>
+          </div>
+          <textarea id="html-editor" class="editor" aria-label="HTML code editor"></textarea>
+          <div id="html-preview" class="preview" aria-label="HTML preview area"></div>
+        </div>
+
+        <!-- Audio demo within the HTML section: plays a tone using Web Audio API -->
+        <div class="interactive-example" id="html-audio-demo">
+          <div class="toolbar">
+            <button id="html-tone" aria-pressed="false">Play Tone</button>
+            <span id="html-audio-status" class="muted" style="font-size:0.9rem">Press the button to play a short tone.</span>
+          </div>
+        </div>
+
+        <!-- Video player within the HTML section. This uses the uploaded video named "Video for code.mp4". Place this file in the same directory as this HTML for cross‑device playback. -->
+        <div class="interactive-example video-container">
+          <video id="html-video" controls playsinline preload="metadata" style="width:100%;border-radius:10px;">
+            <!-- Primary MP4 source pointing to the user's video file. Spaces in the filename are allowed in relative URLs. -->
+            <source src="Video for code.mp4" type="video/mp4">
+            <!-- Optional: Add additional sources (e.g., WebM) for broader browser support -->
+            Sorry, your browser doesn’t support embedded video. You can download the video <a href="Video for code.mp4">here</a>.
+          </video>
+        </div>
+
+        <!-- Login/Register buttons available only within the HTML section. These buttons reuse the existing modal IDs so the existing script can open the forms. -->
+        <div class="interactive-example" id="html-auth-buttons">
+          <button id="login-open" aria-haspopup="dialog">Login</button>
+          <button id="register-open" aria-haspopup="dialog" style="margin-left:.5rem">Register</button>
+        </div>
+
+        <a class="back-btn" href="#home" data-target="home">← Back</a>
+        <!-- Link to dedicated HTML page -->
+        <a class="more-link" href="HTML.html" style="margin-left:.8rem;color:var(--warm);font-weight:600;text-decoration:underline;" target="_blank">Open dedicated page</a>
+      </div>
+    </article>
+
+    <article id="css" class="page" role="article" aria-labelledby="css-title">
+      <div class="panel">
+        <h1 id="css-title" class="topic-heading">CSS — Styling & Responsiveness</h1>
+        <p>CSS (Cascading Style Sheets) dictates the presentation layer of a website. Modern CSS techniques include Flexbox and Grid for creating complex layouts, custom properties (variables) for theming, and media queries for responsive designs that adapt to different screen sizes. With pseudo‑classes and animations you can craft dynamic, polished user interfaces without JavaScript. Preprocessors such as Sass and frameworks like Tailwind or Bootstrap build on CSS to streamline development and enforce consistent design systems, while the latest specifications (CSS Variables, Grid, Flexbox) enable scalable, component‑driven layouts that were previously only possible with JavaScript.</p>
+
+        <img id="img-css" class="topic-image" src="https://web.dev/static/css/image/hero-css.png" alt="CSS illustration">
+
+        <pre class="code">
+@media (max-width: 768px) {
+  .two-columns { display:block; }
+}
+        </pre>
+
+        <!-- Live CSS example: adjust styling with sliders and color pickers -->
+        <div class="interactive-example" id="css-example">
+          <div class="toolbar">
+            <label for="css-color">Background:</label>
+            <input type="color" id="css-color" value="#c07b6b">
+            <label for="css-radius">Radius:</label>
+            <input type="range" id="css-radius" min="0" max="50" value="8">
+            <button id="css-reset">Reset</button>
+            <button id="css-toggle-code">Toggle&nbsp;Code</button>
+            <button id="css-copy">Copy&nbsp;Code</button>
+          </div>
+          <div class="preview">
+            <div id="css-box" class="css-box">Sample box</div>
+          </div>
+          <pre class="code hidden" id="css-code-container"><code id="css-code"></code></pre>
+        </div>
+
+        <!-- Audio demo removed from CSS; moved to the HTML section -->
+
+        <a class="back-btn" href="#home" data-target="home">← Back</a>
+        <!-- Link to dedicated CSS page -->
+        <a class="more-link" href="CSS.html" style="margin-left:.8rem;color:var(--warm);font-weight:600;text-decoration:underline;" target="_blank">Open dedicated page</a>
+      </div>
+    </article>
+
+    <article id="bootstrap" class="page" role="article" aria-labelledby="bootstrap-title">
+      <div class="panel">
+        <h1 id="bootstrap-title" class="topic-heading">Bootstrap — Grid & Components</h1>
+        <!-- Expanded description with research-based context about Bootstrap’s origins and features -->
+        <p>Bootstrap is a mobile‑first CSS framework originally created by Twitter. It provides a responsive grid system, a rich set of utility classes and customizable Sass variables to help you design consistent layouts quickly. In addition to its grid, Bootstrap includes dozens of prebuilt components—such as navbars, cards, modals and forms—and JavaScript plugins like carousels and dropdowns. These features make it one of the most widely used front‑end toolkits for building responsive sites. Bootstrap is open‑source and maintained by a large community, and its Sass source files let you customize colours, spacing and breakpoints to create a unique look tailored to your project.</p>
+
+        <img id="img-bootstrap" class="topic-image" src="https://leeddev.io/wp-content/uploads/2024/09/Bootstrap-Key-Features.webp" alt="Bootstrap illustration">
+
+        <pre class="code">
+&lt;div class="container"&gt;
+  &lt;div class="row"&gt;
+    &lt;div class="col-md-6"&gt;Left&lt;/div&gt;
+    &lt;div class="col-md-6"&gt;Right&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+        </pre>
+
+        <!-- Live Bootstrap example: adjust the number of columns in a grid -->
+        <div class="interactive-example" id="bootstrap-example">
+          <div class="toolbar">
+            <label for="bootstrap-cols">Columns:</label>
+            <input type="range" id="bootstrap-cols" min="2" max="4" value="2">
+            <span id="bootstrap-cols-count">2</span>
+            <button id="bootstrap-reset">Reset</button>
+            <button id="bootstrap-toggle-code">Toggle&nbsp;Code</button>
+            <button id="bootstrap-copy">Copy&nbsp;Code</button>
+          </div>
+          <div id="bootstrap-preview" class="preview"></div>
+          <pre class="code hidden" id="bootstrap-code-container"><code id="bootstrap-code"></code></pre>
+        </div>
+
+        <a class="back-btn" href="#home" data-target="home">← Back</a>
+        <!-- Link to dedicated Bootstrap page -->
+        <a class="more-link" href="Bootstrap.html" style="margin-left:.8rem;color:var(--warm);font-weight:600;text-decoration:underline;" target="_blank">Open dedicated page</a>
+      </div>
+    </article>
+
+    <article id="javascript" class="page" role="article" aria-labelledby="js-title">
+      <div class="panel">
+        <h1 id="js-title" class="topic-heading">JavaScript — Interactivity</h1>
+        <!-- Expanded description with research-based context about JavaScript’s role and features -->
+        <p>JavaScript is the programming language of the web. It runs in the browser to enable interactivity—handling events, manipulating the DOM and making asynchronous requests via promises and <code>async/await</code>. Modern frameworks such as React, Vue and Angular leverage JavaScript to build complex single‑page applications with component‑based architectures. With Node.js you can also run JavaScript on the server, enabling full‑stack development with a single language. Its event‑driven, non‑blocking I/O model is well‑suited to interactive web applications. With ECMAScript modules and transpilers like Babel, developers can organize code into reusable modules and compile modern syntax down to versions compatible with older browsers.</p>
+
+        <img id="img-js" class="topic-image" src="https://api.frontendlead.com/wp-content/uploads/2024/04/1_LyZcwuLWv2FArOumCxobpA.png" alt="JavaScript illustration">
+
+        <!-- Live JavaScript example: enter a name and run a function -->
+        <div class="interactive-example" id="js-example">
+          <div class="toolbar">
+            <label for="js-name">Your Name:</label>
+            <input type="text" id="js-name" placeholder="Swapnil">
+            <button id="js-run">Run</button>
+            <button id="js-reset">Reset</button>
+            <button id="js-toggle-code">Toggle&nbsp;Code</button>
+            <button id="js-copy-code">Copy&nbsp;Code</button>
+          </div>
+          <div id="js-result" class="preview" aria-live="polite"></div>
+          <pre class="code hidden" id="js-code-container"><code id="js-live-code"></code></pre>
+        </div>
+
+        <a class="back-btn" href="#home" data-target="home">← Back</a>
+        <!-- Link to dedicated JavaScript page -->
+        <a class="more-link" href="Javascript.html" style="margin-left:.8rem;color:var(--warm);font-weight:600;text-decoration:underline;" target="_blank">Open dedicated page</a>
+      </div>
+    </article>
+  </main>
+
+  <!-- Footer: only social logos (Gmail, Facebook, LinkedIn, Instagram, YouTube) -->
+  <footer class="site-footer" role="contentinfo" aria-label="Site footer">
+    <div class="social" role="navigation" aria-label="Social links">
+      <!-- Gmail -->
+      <a class="social-link" href="mailto:yourname@gmail.com" aria-label="Email Swapnil (Gmail)" title="Email">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 6.5v11A2.5 2.5 0 0 0 5.5 20h13A2.5 2.5 0 0 0 21 17.5v-11A2.5 2.5 0 0 0 18.5 4h-13A2.5 2.5 0 0 0 3 6.5z" stroke="currentColor" stroke-width="1.2"/><path d="M3.8 6.8l7 5 7-5" stroke="currentColor" stroke-width="1.2"/></svg>
+      </a>
+
+      <!-- Facebook -->
+      <a class="social-link" href="https://facebook.com/" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 12.07C22 6.48 17.52 2 11.93 2S1.86 6.48 1.86 12.07c0 4.99 3.66 9.13 8.44 9.88v-6.99H8.03v-2.9h2.27V9.02c0-2.24 1.33-3.48 3.36-3.48.97 0 1.99.17 1.99.17v2.19h-1.12c-1.1 0-1.44.68-1.44 1.38v1.65h2.45l-.39 2.9h-2.06V22c4.78-.75 8.44-4.89 8.44-9.93z"/></svg>
+      </a>
+
+      <!-- LinkedIn -->
+      <a class="social-link" href="https://linkedin.com/in/" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5C4.98 4.88 3.88 6 2.5 6S0 4.88 0 3.5 1.1 1 2.5 1 4.98 2.12 4.98 3.5zM0 8h5V24H0V8zm7.5 0h4.8v2.2h.1c.7-1.3 2.4-2.6 4.9-2.6 5.2 0 6.2 3.4 6.2 7.8V24h-5V17.6c0-1.5 0-3.4-2.1-3.4-2.1 0-2.4 1.6-2.4 3.3V24h-5V8z"/></svg>
+      </a>
+
+      <!-- Instagram -->
+      <a class="social-link" href="https://instagram.com/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.2c3.2 0 3.6 0 4.9.1 1.2.1 2 .2 2.5.4.6.2 1.1.5 1.6 1 .5.5.8 1 1 1.6.2.5.3 1.3.4 2.5.1 1.3.1 1.8.1 4.9s0 3.6-.1 4.9c-.1 1.2-.2 2-.4 2.5-.2.6-.5 1.1-1 1.6-.5.5-1 .8-1.6 1-.5.2-1.3.3-2.5.4-1.3.1-1.8.1-4.9.1s-3.6 0-4.9-.1c-1.2-.1-2-.2-2.5-.4-.6-.2-1.1-.5-1.6-1-.5-.5-.8-1-1-1.6-.2-.5-.3-1.3-.4-2.5C2.2 15.6 2.2 15.1 2.2 12s0-3.6.1-4.9c.1-1.2.2-2 .4-2.5.2-.6.5-1.1 1-1.6.5-.5 1-.8 1.6-1 .5-.2 1.3-.3 2.5-.4C8.4 2.2 8.9 2.2 12 2.2zm0 2.2c-3 0-3.4 0-4.6.1-1 .1-1.6.2-2 .4-.5.2-.8.4-1.2.8-.4.4-.6.7-.8 1.2-.2.4-.3 1-.4 2-.1 1.1-.1 1.6-.1 4.6s0 3.4.1 4.6c.1 1 .2 1.6.4 2 .2.5.4.8.8 1.2.4.4.7.6 1.2.8.4.2 1 .3 2 .4 1.1.1 1.6.1 4.6.1s3.4 0 4.6-.1c1-.1 1.6-.2 2-.4.5-.2.8-.4 1.2-.8.4-.4.6-.7.8-1.2.2-.4.3-1 .4-2 .1-1.1.1-1.6.1-4.6s0-3.4-.1-4.6c-.1-1-.2-1.6-.4-2-.2-.5-.4-.8-.8-1.2-.4-.4-.7-.6-1.2-.8-.4-.2-1-.3-2-.4-1.1-.1-1.6-.1-4.6-.1zM12 7.3a4.7 4.7 0 1 1 0 9.4 4.7 4.7 0 0 1 0-9.4zm0 2.2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zm5-3.4a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2z"/></svg>
+      </a>
+
+      <!-- YouTube -->
+      <a class="social-link" href="https://youtube.com/" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2s-.2-1.7-.8-2.4c-.8-.9-1.7-.9-2.1-1-3-.2-7.5-.2-7.5-.2s-4.5 0-7.5.2c-.4.1-1.3.1-2.1 1C.7 4.5.5 6.2.5 6.2S.3 8 .3 9.9v1.9c0 1.9.2 3.7.2 3.7s.2 1.7.8 2.4c.8.9 1.8.9 2.3 1 1.7.1 7.3.2 7.3.2s4.5 0 7.5-.2c.4-.1 1.3-.1 2.1-1 .6-.7.8-2.4.8-2.4s.2-1.8.2-3.7v-1.9c0-1.9-.2-3.7-.2-3.7zM9.8 15.4V8.6l6.3 3.4-6.3 3.4z"/></svg>
+      </a>
+    </div>
+  </footer>
+
+  <!-- Modals (kept for demo) -->
+  <div id="modal-backdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal">
+      <button class="modal-close" id="modal-close" aria-label="Close">✕</button>
+      <h3>Login</h3>
+      <form id="login-form" onsubmit="return false;">
+        <div class="form-row"><label class="sr-only" for="login-email">Email</label><input id="login-email" type="email" required placeholder="you@example.com" /></div>
+        <div class="form-row"><label class="sr-only" for="login-pass">Password</label><input id="login-pass" type="password" required placeholder="password" /></div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <button type="button" id="open-reset" style="background:transparent;border:none;color:var(--muted);cursor:pointer">Reset password</button>
+          <button type="submit" id="login-submit" style="background:var(--warm);color:#fff;border:none;padding:.45rem .8rem;border-radius:8px;cursor:pointer">Login</button>
+        </div>
+        <p id="login-msg" style="margin-top:.6rem;color:var(--muted)"></p>
+      </form>
+    </div>
+  </div>
+
+  <div id="register-backdrop" class="modal-backdrop" aria-hidden="true">
+    <div class="modal">
+      <button class="modal-close" id="reg-close" aria-label="Close">✕</button>
+      <h3>Register</h3>
+      <form id="register-form" onsubmit="return false;">
+        <div class="form-row"><label class="sr-only" for="reg-name">Full name</label><input id="reg-name" type="text" required placeholder="Swapnil" /></div>
+        <div class="form-row"><label class="sr-only" for="reg-email">Email</label><input id="reg-email" type="email" required placeholder="you@example.com" /></div>
+
+        <div class="form-row">
+          <label class="sr-only">Password</label>
+          <div class="password-input-group">
+            <input id="reg-pass" class="password-input" type="password" required placeholder="Create a password" />
+            <button type="button" id="toggle-reg-pass" class="password-toggle" aria-label="Show password"><i class="fas fa-eye"></i></button>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label class="sr-only">Confirm password</label>
+          <div class="password-input-group">
+            <input id="reg-pass-confirm" class="password-input" type="password" required placeholder="Confirm password" />
+            <button type="button" id="toggle-reg-pass-conf" class="password-toggle" aria-label="Show password"><i class="fas fa-eye"></i></button>
+          </div>
+        </div>
+
+        <div class="password-strength-container">
+          <div class="strength-meter"><div id="strength-fill-reg" class="strength-meter-fill"></div></div>
+          <div id="strength-text-reg" class="strength-text">Enter a password</div>
+          <div id="strength-reqs-reg" class="strength-requirements">
+            <div id="length-reg" class="requirement"><i class="fas fa-times-circle"></i> At least 8 characters</div>
+            <div id="uppercase-reg" class="requirement"><i class="fas fa-times-circle"></i> At least 1 uppercase letter</div>
+            <div id="lowercase-reg" class="requirement"><i class="fas fa-times-circle"></i> At least 1 lowercase letter</div>
+            <div id="number-reg" class="requirement"><i class="fas fa-times-circle"></i> At least 1 number</div>
+            <div id="special-reg" class="requirement"><i class="fas fa-times-circle"></i> At least 1 special character</div>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;margin-top:.8rem">
+          <button type="submit" id="reg-submit" style="background:var(--warm);color:#fff;border:none;padding:.45rem .8rem;border-radius:8px;cursor:pointer">Create account</button>
+        </div>
+        <p id="reg-msg" style="margin-top:.6rem;color:var(--muted)"></p>
+      </form>
+    </div>
+  </div>
+
+  <div id="reset-backdrop" class="modal-backdrop" aria-hidden="true">
+    <div class="modal">
+      <button class="modal-close" id="reset-close" aria-label="Close">✕</button>
+      <h3>Reset Password</h3>
+      <form id="reset-form" onsubmit="return false;">
+        <div class="form-row"><label class="sr-only">Old password</label><input id="reset-old" type="password" required placeholder="Old password" /></div>
+        <div class="form-row">
+          <label class="sr-only">New password</label>
+          <div class="password-input-group">
+            <input id="reset-new" class="password-input" type="password" required placeholder="New password" />
+            <button type="button" id="toggle-reset-pass" class="password-toggle" aria-label="Show password"><i class="fas fa-eye"></i></button>
+          </div>
+        </div>
+        <div class="form-row">
+          <label class="sr-only">Confirm new password</label>
+          <div class="password-input-group">
+            <input id="reset-new-confirm" class="password-input" type="password" required placeholder="Confirm new password" />
+            <button type="button" id="toggle-reset-pass-conf" class="password-toggle" aria-label="Show password"><i class="fas fa-eye"></i></button>
+          </div>
+        </div>
+
+        <div class="password-strength-container">
+          <div class="strength-meter"><div id="strength-fill-reset" class="strength-meter-fill"></div></div>
+          <div id="strength-text-reset" class="strength-text">Enter a password</div>
+          <div id="strength-reqs-reset" class="strength-requirements">
+            <div id="length-reset" class="requirement"><i class="fas fa-times-circle"></i> At least 8 characters</div>
+            <div id="uppercase-reset" class="requirement"><i class="fas fa-times-circle"></i> At least 1 uppercase letter</div>
+            <div id="lowercase-reset" class="requirement"><i class="fas fa-times-circle"></i> At least 1 lowercase letter</div>
+            <div id="number-reset" class="requirement"><i class="fas fa-times-circle"></i> At least 1 number</div>
+            <div id="special-reset" class="requirement"><i class="fas fa-times-circle"></i> At least 1 special character</div>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;margin-top:.8rem">
+          <button type="submit" id="reset-submit" style="background:var(--warm);color:#fff;border:none;padding:.45rem .8rem;border-radius:8px;cursor:pointer">Set new password</button>
+        </div>
+        <p id="reset-msg" style="margin-top:.6rem;color:var(--muted)"></p>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function(){
+      const PAGES = ['home','fullstack','html','css','bootstrap','javascript'];
+
+      function checkPasswordStrength(pw){
+        const checks = {
+          length: pw.length >= 8,
+          uppercase: /[A-Z]/.test(pw),
+          lowercase: /[a-z]/.test(pw),
+          number: /[0-9]/.test(pw),
+          special: /[^A-Za-z0-9]/.test(pw)
+        };
+        const score = Object.values(checks).filter(Boolean).length;
+        return { checks, score };
+      }
+
+      function updateStrengthUI(prefix, pw){
+        const { checks, score } = checkPasswordStrength(pw);
+        const fill = document.getElementById('strength-fill-' + prefix);
+        const text = document.getElementById('strength-text-' + prefix);
+        if (fill) fill.style.width = (score / 5 * 100) + '%';
+        if (text){
+          text.textContent = score <= 1 ? 'Very weak' : score === 2 ? 'Weak' : score === 3 ? 'Moderate' : score === 4 ? 'Strong' : 'Very strong';
+        }
+        ['length','uppercase','lowercase','number','special'].forEach(k=>{
+          const el = document.getElementById(k + '-' + prefix);
+          if (!el) return;
+          if (checks[k]){ el.classList.add('satisfied'); el.querySelector('i').className='fas fa-check-circle'; }
+          else { el.classList.remove('satisfied'); el.querySelector('i').className='fas fa-times-circle'; }
+        });
+      }
+
+      function showPage(pageId, pushState = true){
+        if (!PAGES.includes(pageId)) pageId = 'home';
+        PAGES.forEach(id => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.classList.toggle('active', id === pageId);
+        });
+        if (pushState) history.pushState({page:pageId}, '', '#' + pageId);
+
+        // Now we focus on the management portion of the code
+        setTimeout(() => {
+          const pageEl = document.getElementById(pageId);
+          if (!pageEl) return;
+          const focusTarget = pageEl.querySelector('h1, h2, .panel');
+          if (focusTarget){
+            focusTarget.setAttribute('tabindex','-1');
+            focusTarget.focus({preventScroll:true});
+            setTimeout(()=> focusTarget.removeAttribute('tabindex'), 1000);
+          }
+        }, 60);
+      }
+
+      function initialLoad(){
+        const hash = (location.hash || '#home').replace('#','');
+        showPage(PAGES.includes(hash) ? hash : 'home', false);
+      }
+
+      const observer = new IntersectionObserver(entries=>{
+        entries.forEach(entry=>{
+          if (entry.isIntersecting){ entry.target.classList.add('revealed'); observer.unobserve(entry.target); }
+        });
+      }, { threshold: 0.12 });
+
+      function createRipple(card, clientX, clientY){
+        const rect = card.getBoundingClientRect();
+        const x = clientX - rect.left, y = clientY - rect.top;
+        const maxX = Math.max(x, rect.width - x), maxY = Math.max(y, rect.height - y);
+        const radius = Math.sqrt(maxX*maxX + maxY*maxY), size = radius*2;
+        const ripple = document.createElement('span'); ripple.className='ripple';
+        ripple.style.width = ripple.style.height = size + 'px';
+        ripple.style.left = (x - size/2) + 'px'; ripple.style.top = (y - size/2) + 'px';
+        card.appendChild(ripple);
+        ripple.addEventListener('animationend', ()=> ripple.remove());
+        setTimeout(()=> { if (ripple.parentNode) ripple.remove(); }, 900);
+      }
+
+      function mapSearchToPage(q){
+        if (!q) return null;
+        const query = q.trim().toLowerCase();
+        if (query.includes('full') || query.includes('stack')) return 'fullstack';
+        if (query === 'html' || query.includes('html')) return 'html';
+        if (query === 'css' || query.includes('css')) return 'css';
+        if (query.includes('bootstrap') || query === 'bs') return 'bootstrap';
+        if (query.includes('js') || query.includes('javascript') || query.includes('java')) return 'javascript';
+        return null;
+      }
+
+      document.addEventListener('DOMContentLoaded', function(){
+        document.querySelectorAll('.topic-card').forEach(c => { observer.observe(c); });
+
+        initialLoad();
+
+        // Here by clicking the entire card opens the topic page
+        document.querySelectorAll('.topic-card').forEach(card=>{
+          card.addEventListener('click', function(e){
+            const target = this.getAttribute('data-target');
+            createRipple(this, e.clientX, e.clientY);
+            setTimeout(()=> { if (target) { showPage(target, true); window.scrollTo({ top:0, behavior:'smooth' }); } }, 120);
+          });
+
+          card.addEventListener('keydown', function(e){
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              const target = this.getAttribute('data-target');
+              createRipple(this, this.getBoundingClientRect().left + this.offsetWidth/2, this.getBoundingClientRect().top + this.offsetHeight/2);
+              if (target) showPage(target, true);
+            }
+          });
+
+          card.addEventListener('pointerdown', function(e){ createRipple(this, e.clientX, e.clientY); });
+        });
+
+        // Search wiring
+        const searchInput = document.getElementById('search-input');
+        const suggestionsEl = document.getElementById('search-suggestions');
+        const suggestionItems = Array.from(document.querySelectorAll('.suggestion-item'));
+
+        searchInput.addEventListener('input', function(){
+          const v = this.value.trim().toLowerCase();
+          if (!v){ suggestionsEl.classList.remove('show'); return; }
+          suggestionItems.forEach(it => {
+            const txt = it.textContent.toLowerCase();
+            it.style.display = txt.includes(v) ? 'block' : 'none';
+          });
+          suggestionsEl.classList.add('show');
+        });
+
+        searchInput.addEventListener('keydown', function(e){
+          if (e.key === 'Enter'){
+            e.preventDefault();
+            const mapped = mapSearchToPage(this.value);
+            if (mapped){ suggestionsEl.classList.remove('show'); showPage(mapped, true); this.blur(); window.scrollTo({ top:0, behavior:'smooth' }); return; }
+            const visible = suggestionItems.filter(it => it.style.display !== 'none');
+            if (visible.length === 1){
+              const t = visible[0].getAttribute('data-target');
+              if (t) { suggestionsEl.classList.remove('show'); showPage(t, true); this.blur(); window.scrollTo({ top:0, behavior:'smooth' }); }
+            } else {
+              suggestionsEl.classList.add('show');
+            }
+          }
+        });
+
+        suggestionItems.forEach(s => s.addEventListener('click', function(){
+          const t = this.getAttribute('data-target');
+          if (t){ showPage(t, true); suggestionsEl.classList.remove('show'); searchInput.value = ''; }
+        }));
+
+        document.addEventListener('click', (e)=> { if (!e.target.closest('.animated-search')) suggestionsEl.classList.remove('show'); });
+
+        // Demo JS button
+        const demoBtn = document.getElementById('demo-say');
+        if (demoBtn) demoBtn.addEventListener('click', ()=> alert('Hello, Swapnil!'));
+
+        // Theme toggle
+        const themeToggle = document.getElementById('theme-toggle');
+        const root = document.documentElement;
+        // Use a unified key ('theme_pref') across all pages so the theme
+        // persists consistently throughout the site. Previously this page used
+        // 'sw_theme' but the dedicated topic pages use 'theme_pref', so we
+        // unify on the same key here.
+        const stored = localStorage.getItem('theme_pref');
+        if (stored) root.setAttribute('data-theme', stored);
+        function updateThemeButton(){
+          // Determine the current theme ('dark' or default light) and set the
+          // button text to indicate the opposite theme. When in dark mode
+          // the button should read "Light" (clicking it will switch to light),
+          // and when in light mode it should read "Dark".
+          const cur = root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+          themeToggle.textContent = cur === 'dark' ? 'Light' : 'Dark';
+          themeToggle.setAttribute('aria-pressed', cur === 'dark');
+        }
+        updateThemeButton();
+        themeToggle.addEventListener('click', function(){
+          const cur = root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+          const next = cur === 'dark' ? '' : 'dark';
+          if (next) root.setAttribute('data-theme', next); else root.removeAttribute('data-theme');
+          // Persist the user's preference under the unified 'theme_pref' key
+          localStorage.setItem('theme_pref', next || 'light');
+          updateThemeButton();
+        });
+
+        // Modal wiring
+        const modalBackdrop = document.getElementById('modal-backdrop'),
+              registerBackdrop = document.getElementById('register-backdrop'),
+              resetBackdrop = document.getElementById('reset-backdrop'),
+              loginOpen = document.getElementById('login-open'),
+              registerOpen = document.getElementById('register-open'),
+              modalClose = document.getElementById('modal-close'),
+              regClose = document.getElementById('reg-close'),
+              resetClose = document.getElementById('reset-close');
+
+        function openModal(b){ b.style.display='flex'; b.setAttribute('aria-hidden','false'); const input = b.querySelector('input'); if (input) input.focus(); document.body.style.overflow='hidden'; }
+        function closeModal(b){ b.style.display='none'; b.setAttribute('aria-hidden','true'); document.body.style.overflow=''; }
+
+        loginOpen.addEventListener('click', ()=> openModal(modalBackdrop));
+        registerOpen.addEventListener('click', ()=> openModal(registerBackdrop));
+        modalClose.addEventListener('click', ()=> closeModal(modalBackdrop));
+        regClose.addEventListener('click', ()=> closeModal(registerBackdrop));
+        resetClose.addEventListener('click', ()=> closeModal(resetBackdrop));
+        document.getElementById('open-reset').addEventListener('click', ()=> { closeModal(modalBackdrop); openModal(resetBackdrop); });
+        [modalBackdrop, registerBackdrop, resetBackdrop].forEach(b => b.addEventListener('click', (e)=> { if (e.target === b) closeModal(b); }));
+
+        // Registration & reset form handlers
+        const regPass = document.getElementById('reg-pass'), regPassConf = document.getElementById('reg-pass-confirm');
+        if (regPass) regPass.addEventListener('input', ()=> updateStrengthUI('reg', regPass.value));
+        const toggleReg = document.getElementById('toggle-reg-pass'), toggleRegConf = document.getElementById('toggle-reg-pass-conf');
+        if (toggleReg) toggleReg.addEventListener('click', function(){ regPass.type = regPass.type === 'password' ? 'text' : 'password'; this.querySelector('i').classList.toggle('fa-eye-slash'); });
+        if (toggleRegConf) toggleRegConf.addEventListener('click', function(){ regPassConf.type = regPassConf.type === 'password' ? 'text' : 'password'; this.querySelector('i').classList.toggle('fa-eye-slash'); });
+
+        document.getElementById('register-form').addEventListener('submit', function(e){
+          e.preventDefault();
+          const name = document.getElementById('reg-name').value.trim();
+          const email = document.getElementById('reg-email').value.trim();
+          const pass = regPass.value, conf = regPassConf.value;
+          if (!email || !pass) { document.getElementById('reg-msg').textContent = 'Please enter email and password.'; return; }
+          if (pass !== conf) { document.getElementById('reg-msg').textContent = 'Passwords do not match.'; return; }
+          const { score } = checkPasswordStrength(pass);
+          if (score < 3) { document.getElementById('reg-msg').textContent = 'Password too weak.'; return; }
+          localStorage.setItem('sw_user', JSON.stringify({ name, email, password: pass }));
+          document.getElementById('reg-msg').textContent = 'Account created (demo).';
+          setTimeout(()=> { closeModal(registerBackdrop); document.getElementById('reg-msg').textContent = ''; }, 1100);
+        });
+
+        document.getElementById('login-form').addEventListener('submit', function(e){
+          e.preventDefault();
+          const email = document.getElementById('login-email').value.trim();
+          const pass = document.getElementById('login-pass').value;
+          const storedUser = JSON.parse(localStorage.getItem('sw_user') || 'null');
+          if (!storedUser || storedUser.email !== email || storedUser.password !== pass) { document.getElementById('login-msg').textContent = 'No matching user found (demo).'; return; }
+          document.getElementById('login-msg').textContent = `Welcome back, ${storedUser.name || 'user'}!`;
+          setTimeout(()=> { closeModal(modalBackdrop); document.getElementById('login-msg').textContent = ''; }, 900);
+        });
+
+        const resetNew = document.getElementById('reset-new'), resetNewConf = document.getElementById('reset-new-confirm');
+        if (resetNew) resetNew.addEventListener('input', ()=> updateStrengthUI('reset', resetNew.value));
+        const toggleReset = document.getElementById('toggle-reset-pass'), toggleResetConf = document.getElementById('toggle-reset-pass-conf');
+        if (toggleReset) toggleReset.addEventListener('click', function(){ resetNew.type = resetNew.type === 'password' ? 'text' : 'password'; this.querySelector('i').classList.toggle('fa-eye-slash'); });
+        if (toggleResetConf) toggleResetConf.addEventListener('click', function(){ resetNewConf.type = resetNewConf.type === 'password' ? 'text' : 'password'; this.querySelector('i').classList.toggle('fa-eye-slash'); });
+
+        document.getElementById('reset-form').addEventListener('submit', function(e){
+          e.preventDefault();
+          const storedUser = JSON.parse(localStorage.getItem('sw_user') || 'null');
+          if (!storedUser) { document.getElementById('reset-msg').textContent = 'No account found (demo).'; return; }
+          if (document.getElementById('reset-old').value !== storedUser.password) { document.getElementById('reset-msg').textContent = 'Old password incorrect.'; return; }
+          if (resetNew.value !== resetNewConf.value) { document.getElementById('reset-msg').textContent = 'New passwords do not match.'; return; }
+          const { score } = checkPasswordStrength(resetNew.value);
+          if (score < 3) { document.getElementById('reset-msg').textContent = 'New password too weak.'; return; }
+          storedUser.password = resetNew.value; localStorage.setItem('sw_user', JSON.stringify(storedUser));
+          document.getElementById('reset-msg').textContent = 'Password updated (demo).';
+          setTimeout(()=> { closeModal(resetBackdrop); document.getElementById('reset-msg').textContent = ''; }, 1100);
+        });
+
+        // -----------------------------
+        // Custom enhancements: skill bars and audio tone
+        // Animate each skill bar based on its data-level attribute. The bars
+        // expand smoothly after the page loads to visualise the skill level.
+        (function(){
+          const skills = document.querySelectorAll('.skill-level');
+          skills.forEach((bar, index) => {
+            const level = parseInt(bar.getAttribute('data-level')) || 0;
+            setTimeout(() => { bar.style.width = level + '%'; }, 150 + index * 120);
+          });
+        })();
+
+        // Implement a basic tone generator using the Web Audio API. When the
+        // button is clicked the tone toggles on/off and the status text
+        // updates accordingly. This provides an interactive audio example
+        // without requiring an external audio file.
+        (function(){
+          // Bind the audio demo in the HTML (or CSS) section. Try HTML IDs first, then fall back to CSS IDs.
+          const audioBtn = document.getElementById('html-tone') || document.getElementById('css-tone');
+          const statusEl = document.getElementById('html-audio-status') || document.getElementById('css-audio-status');
+          let audioCtx = null;
+          let oscillator = null;
+          function toggleTone(){
+            // Lazily create an audio context if it doesn’t yet exist
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            // If there is no oscillator, start one; otherwise stop it
+            if (!oscillator){
+              oscillator = audioCtx.createOscillator();
+              oscillator.type = 'sine';
+              oscillator.frequency.setValueAtTime(440, audioCtx.currentTime);
+              oscillator.connect(audioCtx.destination);
+              oscillator.start();
+              // Update the button state and label to indicate playback
+              if (audioBtn){
+                audioBtn.setAttribute('aria-pressed','true');
+                audioBtn.textContent = 'Stop Tone';
+              }
+              // Provide feedback to the user
+              if (statusEl) statusEl.textContent = 'Playing a tone… click again to stop.';
+            } else {
+              // Stop the tone and clean up
+              oscillator.stop();
+              oscillator.disconnect();
+              oscillator = null;
+              // Restore the button label and state
+              if (audioBtn){
+                audioBtn.setAttribute('aria-pressed','false');
+                audioBtn.textContent = 'Play Tone';
+              }
+              if (statusEl) statusEl.textContent = 'Press the button to play a short tone.';
+            }
+          }
+          if (audioBtn){
+            audioBtn.addEventListener('click', toggleTone);
+          }
+        })();
+
+        /**
+         * Added interactive examples for each topic (HTML, CSS, Bootstrap, JS and Fullstack).
+         * These handlers wire up the controls inside each interactive-example box.
+         */
+        // Hero call‑to‑action button: scroll to home and open the cards section
+        const startBtn = document.getElementById('start-explore');
+        if (startBtn) startBtn.addEventListener('click', () => {
+          showPage('home', true);
+          const homeEl = document.getElementById('home');
+          if (homeEl) {
+            window.scrollTo({ top: homeEl.offsetTop - 20, behavior: 'smooth' });
+          }
+        });
+
+        // HTML live example wiring
+        (function(){
+          const htmlEditor = document.getElementById('html-editor');
+          const htmlPreview = document.getElementById('html-preview');
+          const htmlRun = document.getElementById('html-run');
+          const htmlReset = document.getElementById('html-reset');
+          const htmlToggle = document.getElementById('html-toggle-code');
+          const htmlCopyBtn = document.getElementById('html-copy');
+          if (htmlEditor && htmlPreview) {
+            const defaultHTML = '<header>\n  <h1>My Page</h1>\n  <nav>Main navigation</nav>\n</header>';
+            htmlEditor.value = defaultHTML;
+            htmlPreview.innerHTML = defaultHTML;
+            htmlRun?.addEventListener('click', () => { htmlPreview.innerHTML = htmlEditor.value; });
+            htmlReset?.addEventListener('click', () => { htmlEditor.value = defaultHTML; htmlPreview.innerHTML = defaultHTML; });
+            htmlToggle?.addEventListener('click', () => { htmlEditor.classList.toggle('hidden'); });
+            htmlCopyBtn?.addEventListener('click', () => {
+              navigator.clipboard.writeText(htmlEditor.value).then(() => {
+                const original = htmlCopyBtn.textContent;
+                htmlCopyBtn.textContent = 'Copied!';
+                setTimeout(() => { htmlCopyBtn.textContent = original; }, 1000);
+              });
+            });
+          }
+        })();
+
+        // CSS live example wiring
+        (function(){
+          const cssColor = document.getElementById('css-color');
+          const cssRadius = document.getElementById('css-radius');
+          const cssBox = document.getElementById('css-box');
+          const cssCode = document.getElementById('css-code');
+          const cssResetBtn = document.getElementById('css-reset');
+          const cssToggleBtn = document.getElementById('css-toggle-code');
+          const cssCopyBtn = document.getElementById('css-copy');
+          function updateCss(){
+            if (!cssBox) return;
+            cssBox.style.backgroundColor = cssColor.value;
+            cssBox.style.borderRadius = cssRadius.value + 'px';
+            if (cssCode){
+              cssCode.textContent = '.box {\n  background: ' + cssColor.value + ';\n  border-radius: ' + cssRadius.value + 'px;\n}';
+            }
+          }
+          if (cssBox){
+            // Initialize defaults
+            updateCss();
+            cssColor?.addEventListener('input', updateCss);
+            cssRadius?.addEventListener('input', updateCss);
+            cssResetBtn?.addEventListener('click', () => {
+              cssColor.value = '#c07b6b';
+              cssRadius.value = '8';
+              updateCss();
+            });
+            cssToggleBtn?.addEventListener('click', () => {
+              const container = document.getElementById('css-code-container');
+              container?.classList.toggle('hidden');
+            });
+            cssCopyBtn?.addEventListener('click', () => {
+              if (!cssCode) return;
+              navigator.clipboard.writeText(cssCode.textContent).then(() => {
+                const original = cssCopyBtn.textContent;
+                cssCopyBtn.textContent = 'Copied!';
+                setTimeout(() => { cssCopyBtn.textContent = original; }, 1000);
+              });
+            });
+          }
+        })();
+
+        // Bootstrap live example wiring
+        (function(){
+          const bsColsInput = document.getElementById('bootstrap-cols');
+          const bsColsCount = document.getElementById('bootstrap-cols-count');
+          const bsPreview = document.getElementById('bootstrap-preview');
+          const bsCode = document.getElementById('bootstrap-code');
+          const bsResetBtn = document.getElementById('bootstrap-reset');
+          const bsToggleBtn = document.getElementById('bootstrap-toggle-code');
+          const bsCopyBtn = document.getElementById('bootstrap-copy');
+          function updateBootstrap(){
+            if (!bsColsInput || !bsPreview) return;
+            const n = parseInt(bsColsInput.value) || 2;
+            bsColsCount.textContent = n;
+            // Clear previous content
+            bsPreview.innerHTML = '';
+            const row = document.createElement('div');
+            row.style.display = 'grid';
+            row.style.gridTemplateColumns = 'repeat(' + n + ', 1fr)';
+            row.style.gap = '0.5rem';
+            for (let i=1; i<=n; i++){
+              const col = document.createElement('div');
+              col.textContent = 'Column ' + i;
+              col.style.background = 'var(--soft-pink)';
+              col.style.color = 'var(--ink)';
+              col.style.padding = '1rem';
+              col.style.borderRadius = '6px';
+              row.appendChild(col);
+            }
+            bsPreview.appendChild(row);
+            if (bsCode){
+              const colClass = 12 / n;
+              bsCode.textContent = '<div class="row">\n' + Array.from({length: n}).map((_, i) => '  <div class="col-' + colClass + '">Column ' + (i+1) + '</div>').join('\n') + '\n</div>';
+            }
+          }
+          updateBootstrap();
+          bsColsInput?.addEventListener('input', updateBootstrap);
+          bsResetBtn?.addEventListener('click', () => {
+            bsColsInput.value = '2';
+            updateBootstrap();
+          });
+          bsToggleBtn?.addEventListener('click', () => {
+            const container = document.getElementById('bootstrap-code-container');
+            container?.classList.toggle('hidden');
+          });
+          bsCopyBtn?.addEventListener('click', () => {
+            if (!bsCode) return;
+            navigator.clipboard.writeText(bsCode.textContent).then(() => {
+              const original = bsCopyBtn.textContent;
+              bsCopyBtn.textContent = 'Copied!';
+              setTimeout(() => { bsCopyBtn.textContent = original; }, 1000);
+            });
+          });
+        })();
+
+        // JavaScript live example wiring
+        (function(){
+          const jsName = document.getElementById('js-name');
+          const jsRunBtn = document.getElementById('js-run');
+          const jsResetBtn = document.getElementById('js-reset');
+          const jsToggleBtn = document.getElementById('js-toggle-code');
+          const jsCopyBtn = document.getElementById('js-copy-code');
+          const jsResultEl = document.getElementById('js-result');
+          const jsCodeEl = document.getElementById('js-live-code');
+          function updateJsCode(){
+            const nameVal = jsName?.value.trim() || 'World';
+            if (jsCodeEl){
+              jsCodeEl.textContent = 'function greet(name) {\n  return "Hello, " + name + "!";\n}\n\nconst message = greet("' + nameVal + '");\nmessage;';
+            }
+          }
+          updateJsCode();
+          jsName?.addEventListener('input', updateJsCode);
+          jsRunBtn?.addEventListener('click', () => {
+            const nameVal = jsName.value.trim() || 'World';
+            jsResultEl.textContent = 'Hello, ' + nameVal + '!';
+            updateJsCode();
+          });
+          jsResetBtn?.addEventListener('click', () => {
+            jsName.value = '';
+            jsResultEl.textContent = '';
+            updateJsCode();
+          });
+          jsToggleBtn?.addEventListener('click', () => {
+            const container = document.getElementById('js-code-container');
+            container?.classList.toggle('hidden');
+          });
+          jsCopyBtn?.addEventListener('click', () => {
+            if (!jsCodeEl) return;
+            navigator.clipboard.writeText(jsCodeEl.textContent).then(() => {
+              const original = jsCopyBtn.textContent;
+              jsCopyBtn.textContent = 'Copied!';
+              setTimeout(() => { jsCopyBtn.textContent = original; }, 1000);
+            });
+          });
+        })();
+
+        // Fullstack/API live example wiring
+        (function(){
+          const fsUserInput = document.getElementById('fs-user-id');
+          const fsFetchBtn = document.getElementById('fs-fetch');
+          const fsResetBtn = document.getElementById('fs-reset');
+          const fsToggleBtn = document.getElementById('fs-toggle-code');
+          const fsCopyBtn = document.getElementById('fs-copy-code');
+          const fsResultEl = document.getElementById('fs-result');
+          const fsCodeEl = document.getElementById('fs-code');
+          function updateFsCode(){
+            const idVal = fsUserInput?.value || 1;
+            if (fsCodeEl){
+              fsCodeEl.textContent = "fetch('https://jsonplaceholder.typicode.com/users/" + idVal + "')\n  .then(res => res.json())\n  .then(data => console.log(data));";
+            }
+          }
+          updateFsCode();
+          fsUserInput?.addEventListener('input', updateFsCode);
+          fsFetchBtn?.addEventListener('click', () => {
+            const idVal = fsUserInput.value || 1;
+            fsResultEl.textContent = 'Loading...';
+            fetch('https://jsonplaceholder.typicode.com/users/' + idVal)
+              .then(res => res.json())
+              .then(data => {
+                fsResultEl.textContent = JSON.stringify(data, null, 2);
+                updateFsCode();
+              }).catch(err => {
+                fsResultEl.textContent = 'Error: ' + err.message;
+              });
+          });
+          fsResetBtn?.addEventListener('click', () => {
+            fsUserInput.value = '1';
+            fsResultEl.textContent = '';
+            updateFsCode();
+          });
+          fsToggleBtn?.addEventListener('click', () => {
+            const container = document.getElementById('fs-code-container');
+            container?.classList.toggle('hidden');
+          });
+          fsCopyBtn?.addEventListener('click', () => {
+            if (!fsCodeEl) return;
+            navigator.clipboard.writeText(fsCodeEl.textContent).then(() => {
+              const original = fsCopyBtn.textContent;
+              fsCopyBtn.textContent = 'Copied!';
+              setTimeout(() => { fsCopyBtn.textContent = original; }, 1000);
+            });
+          });
+        })();
+
+        // popstate/back-forward for SPA
+        window.addEventListener('popstate', function(){ const p = (location.hash || '#home').replace('#','') || 'home'; showPage(p, false); });
+
+        // set year in footer
+        document.getElementById('yr')?.textContent && (document.getElementById('yr').textContent = new Date().getFullYear());
+      });
+    })();
+  </script>
+</body>
+</html>
